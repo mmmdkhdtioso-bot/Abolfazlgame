@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی اطلاعات عمومی</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Vazirmatn',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#ffd500,#ffea00);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.game{
+    background:white;
+    width:100%;
+    max-width:700px;
+    border-radius:25px;
+    padding:30px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+    text-align:center;
+}
+
+h1{
+    color:#d4a000;
+    margin-bottom:15px;
+}
+
+.subtitle{
+    font-size:18px;
+    margin-bottom:25px;
+}
+
+.score{
+    font-size:22px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+.question{
+    font-size:24px;
+    margin-bottom:20px;
+}
+
+.answers{
+    display:grid;
+    gap:12px;
+}
+
+button{
+    border:none;
+    background:#ffd500;
+    padding:15px;
+    border-radius:15px;
+    font-size:18px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+.result{
+    margin-top:20px;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.finish{
+    font-size:28px;
+    color:#d4a000;
+}
+</style>
+</head>
+<body>
+
+<div class="game">
+    <h1>🏆 به افتخار ابوالفضل X Master 🏆</h1>
+    <div class="subtitle">بازی اطلاعات عمومی</div>
+
+    <div class="score">امتیاز: <span id="score">0</span></div>
+
+    <div id="quiz">
+        <div class="question" id="question"></div>
+        <div class="answers" id="answers"></div>
+        <div class="result" id="result"></div>
+    </div>
+</div>
+
+<script>
+const questions = [
+{q:"پایتخت ایران چیست؟",a:["مشهد","تبریز","تهران","اصفهان"],c:2},
+{q:"بزرگ‌ترین سیاره منظومه شمسی چیست؟",a:["زمین","زحل","مشتری","مریخ"],c:2},
+{q:"7×8 چند می‌شود؟",a:["56","48","64","72"],c:0},
+{q:"بلندترین کوه جهان چیست؟",a:["دماوند","اورست","آلپ","کی۲"],c:1},
+{q:"پایتخت فرانسه چیست؟",a:["رم","پاریس","برلین","مادرید"],c:1},
+{q:"پایتخت آلمان چیست؟",a:["برلین","هامبورگ","مونیخ","فرانکفورت"],c:0},
+{q:"پایتخت ژاپن چیست؟",a:["توکیو","کیوتو","اوساکا","ناگویا"],c:0},
+{q:"کدام سیاره به سیاره سرخ معروف است؟",a:["زهره","مریخ","عطارد","نپتون"],c:1},
+{q:"بزرگ‌ترین اقیانوس جهان چیست؟",a:["اطلس","هند","آرام","منجمد شمالی"],c:2},
+{q:"رنگ حاصل از آبی و زرد چیست؟",a:["بنفش","سبز","نارنجی","قرمز"],c:1},
+{q:"اولین ماه سال شمسی چیست؟",a:["اردیبهشت","فروردین","خرداد","تیر"],c:1},
+{q:"پایتخت ترکیه چیست؟",a:["استانبول","آنکارا","ازمیر","بورسا"],c:1},
+{q:"چند روز در هفته وجود دارد؟",a:["5","6","7","8"],c:2},
+{q:"نماد شیمیایی طلا چیست؟",a:["Ag","Au","Fe","Cu"],c:1},
+{q:"نماد شیمیایی آهن چیست؟",a:["Fe","Au","Al","Zn"],c:0},
+{q:"کدام حیوان پادشاه جنگل است؟",a:["ببر","پلنگ","شیر","گرگ"],c:2},
+{q:"پایتخت ایتالیا چیست؟",a:["میلان","رم","ونیز","ناپل"],c:1},
+{q:"پایتخت اسپانیا چیست؟",a:["بارسلونا","مادرید","والنسیا","سویا"],c:1},
+{q:"بزرگ‌ترین قاره جهان چیست؟",a:["اروپا","آفریقا","آسیا","آمریکا"],c:2},
+{q:"سریع‌ترین حیوان خشکی چیست؟",a:["شیر","اسب","یوزپلنگ","گرگ"],c:2},
+{q:"پایتخت روسیه چیست؟",a:["سن پترزبورگ","مسکو","کازان","سوچی"],c:1},
+{q:"کدام سیاره حلقه دارد؟",a:["زحل","مشتری","مریخ","زمین"],c:0},
+{q:"بزرگ‌ترین کشور جهان چیست؟",a:["چین","آمریکا","کانادا","روسیه"],c:3},
+{q:"پایتخت چین چیست؟",a:["پکن","شانگهای","ووهان","گوانگژو"],c:0},
+{q:"2 به توان 5 چند است؟",a:["16","32","64","128"],c:1},
+{q:"پایتخت عراق چیست؟",a:["بصره","بغداد","نجف","کربلا"],c:1},
+{q:"پایتخت عربستان چیست؟",a:["جده","مکه","مدینه","ریاض"],c:3},
+{q:"کدام فلز مایع است؟",a:["جیوه","آهن","طلا","مس"],c:0},
+{q:"پایتخت مصر چیست؟",a:["قاهره","اسکندریه","جیزه","اقصر"],c:0},
+{q:"بزرگ‌ترین حیوان جهان چیست؟",a:["فیل","کوسه","نهنگ آبی","زرافه"],c:2},
+{q:"پایتخت کانادا چیست؟",a:["تورنتو","ونکوور","اتاوا","مونترال"],c:2},
+{q:"پایتخت استرالیا چیست؟",a:["سیدنی","ملبورن","کانبرا","پرت"],c:2},
+{q:"چند دقیقه در یک ساعت است؟",a:["50","60","70","80"],c:1},
+{q:"چند ثانیه در یک دقیقه است؟",a:["30","45","60","90"],c:2},
+{q:"پایتخت هند چیست؟",a:["بمبئی","دهلی نو","کلکته","چنای"],c:1},
+{q:"بزرگ‌ترین بیابان جهان چیست؟",a:["گبی","ساهارا","قطب جنوب","لوت"],c:2},
+{q:"پایتخت پاکستان چیست؟",a:["کراچی","لاهور","اسلام‌آباد","پشاور"],c:2},
+{q:"پایتخت افغانستان چیست؟",a:["کابل","هرات","قندهار","مزارشریف"],c:0},
+{q:"پایتخت آذربایجان چیست؟",a:["گنجه","باکو","لنکران","قبله"],c:1},
+{q:"نزدیک‌ترین سیاره به خورشید چیست؟",a:["زهره","عطارد","زمین","مریخ"],c:1},
+{q:"پایتخت برزیل چیست؟",a:["ریودوژانیرو","سائوپائولو","برازیلیا","سالوادور"],c:2},
+{q:"پایتخت آرژانتین چیست؟",a:["بوئنوس آیرس","کوردوبا","مندوزا","روساریو"],c:0},
+{q:"پایتخت کره جنوبی چیست؟",a:["بوسان","اینچئون","سئول","دائگو"],c:2},
+{q:"پایتخت اندونزی چیست؟",a:["جاکارتا","بالی","باندونگ","مدان"],c:0},
+{q:"بیشترین زبان دنیا چیست؟",a:["انگلیسی","اسپانیایی","چینی","عربی"],c:2},
+{q:"اولین رئیس جمهور آمریکا؟",a:["لینکلن","واشنگتن","کندی","روزولت"],c:1},
+{q:"طولانی‌ترین رود جهان؟",a:["نیل","آمازون","دانوب","ولگا"],c:1}
+];
+
+let current=0;
+let score=0;
+
+const q=document.getElementById("question");
+const a=document.getElementById("answers");
+const s=document.getElementById("score");
+const r=document.getElementById("result");
+
+function loadQuestion(){
+
+if(current>=questions.length){
+document.getElementById("quiz").innerHTML=
+`<div class="finish">🎉 بازی تمام شد 🎉<br><br>امتیاز نهایی: ${score}</div>`;
+return;
+}
+
+r.textContent="";
+q.textContent=`مرحله ${current+1} - ${questions[current].q}`;
+a.innerHTML="";
+
+questions[current].a.forEach((ans,i)=>{
+let btn=document.createElement("button");
+btn.textContent=ans;
+btn.onclick=()=>check(i);
+a.appendChild(btn);
+});
+}
+
+function check(i){
+if(i===questions[current].c){
+score+=10;
+s.textContent=score;
+r.textContent="✅ درست!";
+r.style.color="green";
+}else{
+r.textContent="❌ غلط!";
+r.style.color="red";
+}
+current++;
+setTimeout(loadQuestion,800);
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
